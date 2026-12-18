@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Planora AI – UML &amp; ER diagrams</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:"Segoe UI",system-ui,sans-serif;margin:0;background:#F7F7F9;color:#0E1014}
+header{padding:28px 40px;background:linear-gradient(120deg,#6366F1,#8B5CF6);color:#fff}
+header h1{margin:0;font-size:24px} header p{margin:6px 0 0;opacity:.85}
+main{max-width:1200px;margin:0 auto;padding:24px}
+section{background:#fff;border:1px solid #E5E6EA;border-radius:14px;padding:20px 24px;margin-bottom:22px;page-break-inside:avoid;overflow-x:auto}
+h2{font-size:17px;margin:0 0 12px}
+.hint{color:#6B6F7B;font-size:13px}
+@media print{header{background:#6366F1;-webkit-print-color-adjust:exact;print-color-adjust:exact} section{border:0}}
+</style></head><body>
+<header><h1>Planora AI – UML &amp; ER diagrams</h1><p>Week 2 – System Design · generated from docs/02-Week2-System-Design.md</p></header>
+<main>
+<p class="hint">Rendered with Mermaid (internet connection required). Use the browser's Print → Save as PDF to export, or right-click a diagram to copy it.</p>
+<section><h2>2. Architecture</h2><pre class="mermaid">
+flowchart LR
+    subgraph Browser[&quot;Browser (client)&quot;]
+      V[&quot;HTML pages + CSS&quot;]
+      JS[&quot;Vanilla JS&lt;br/&gt;app.js, calendar.js, assistant.js&quot;]
+    end
+    subgraph Server[&quot;Apache + PHP 8 (XAMPP)&quot;]
+      P[&quot;Page controllers&lt;br/&gt;dashboard.php, tasks.php, …&quot;]
+      A[&quot;JSON API&lt;br/&gt;api/tasks.php, api/events.php, api/ai.php, …&quot;]
+      C[&quot;Core&lt;br/&gt;Auth, Session, Csrf, Validator, Database, Api&quot;]
+      M[&quot;Models&lt;br/&gt;User, Task, Category, Event, Schedule,&lt;br/&gt;Notification, Conversation&quot;]
+      S[&quot;Services&lt;br/&gt;AiService, GrokClient, ConflictDetector,&lt;br/&gt;StatsService, NotificationService&quot;]
+      VW[&quot;Views&lt;br/&gt;layout + partials&quot;]
+    end
+    DB[(&quot;MySQL / MariaDB&lt;br/&gt;planora_ai&quot;)]
+    X[&quot;xAI Grok API&lt;br/&gt;api.x.ai&quot;]
+
+    V -- &quot;GET pages (session cookie)&quot; --&gt; P
+    JS -- &quot;fetch JSON + X-CSRF-Token&quot; --&gt; A
+    P --&gt; C &amp; M &amp; S &amp; VW
+    A --&gt; C &amp; M &amp; S
+    M -- PDO prepared statements --&gt; DB
+    S --&gt; M
+    S -- &quot;cURL HTTPS + Bearer key&quot; --&gt; X
+</pre></section>
+<section><h2>3. Use case diagram</h2><pre class="mermaid">
+flowchart LR
+    Guest([&quot;👤 Guest&quot;])
+    User([&quot;👤 Registered user&quot;])
+    Grok([&quot;🤖 xAI Grok API&quot;])
+
+    subgraph Planora[&quot;Planora AI system&quot;]
+      UC1((Register))
+      UC2((Log in / log out))
+      UC3((Manage profile &amp; settings))
+      UC4((Manage tasks))
+      UC5((Search &amp; filter tasks))
+      UC6((View dashboard))
+      UC7((Manage calendar events))
+      UC7b((Detect conflicts))
+      UC8((Generate daily / weekly plan))
+      UC9((Apply plan to calendar))
+      UC10((Get AI insights))
+      UC11((Chat with AI assistant))
+      UC12((View notifications))
+      UC13((Manage categories))
+    end
+
+    Guest --- UC1
+    Guest --- UC2
+    User --- UC2 &amp; UC3 &amp; UC4 &amp; UC5 &amp; UC6 &amp; UC7 &amp; UC8 &amp; UC9 &amp; UC10 &amp; UC11 &amp; UC12 &amp; UC13
+    UC7 -. &quot;«include»&quot; .-&gt; UC7b
+    UC10 -. &quot;«include»&quot; .-&gt; UC7b
+    UC9 -. &quot;«extend»&quot; .-&gt; UC8
+    UC8 --- Grok
+    UC10 --- Grok
+    UC11 --- Grok
+</pre></section>
+<section><h2>4. Class diagram</h2><pre class="mermaid">
+classDiagram
+    direction LR
+    class Database {
+      -PDO pdo$
+      +pdo()$ PDO
+      +query(sql, params)$ PDOStatement
+      +one(sql, params)$ array
+      +all(sql, params)$ array
+      +insert(sql, params)$ int
+      +transaction(fn)$ mixed
+    }
+    class Session {
+      +start()$
+      +regenerate()$
+      +destroy()$
+    }
+    class Auth {
+      +check()$ bool
+      +user()$ array
+      +attempt(email, password)$ array
+      +login(userId)$
+      +logout()$
+      +requireLogin()$ array
+      -isLockedOut(email)$ bool
+    }
+    class Csrf {
+      +token()$ string
+      +check(token)$ bool
+      +verifyForm()$
+    }
+    class Validator {
+      -array data
+      -array errors
+      +required(field) Validator
+      +email(field) Validator
+      +datetime(field) Validator
+      +in(field, allowed) Validator
+      +before(a, b, msg) Validator
+      +fails() bool
+      +parseDateTime(value)$ string
+    }
+    class User {
+      +find(id)$ array
+      +create(name, email, password, tz)$ int
+      +updateProfile(id, data)$
+      +updatePassword(id, password)$
+      +delete(id)$
+    }
+    class Task {
+      +PRIORITIES$
+      +STATUSES$
+      +find(userId, id)$ array
+      +search(userId, filters)$ array
+      +validate(userId, input)$ array
+      +create(userId, data)$ int
+      +update(userId, id, data)$
+      +setStatus(userId, id, status)$
+      +delete(userId, id)$
+    }
+    class Category {
+      +allForUser(userId)$ array
+      +create(userId, name, color)$ int
+      +update(userId, id, name, color)$
+      +delete(userId, id)$
+    }
+    class Event {
+      +between(userId, start, end)$ array
+      +validate(userId, input)$ array
+      +create(userId, data, source)$ int
+      +update(userId, id, data)$
+      +delete(userId, id)$
+    }
+    class Schedule {
+      +create(userId, schedule, items)$ int
+      +find(userId, id)$ array
+      +apply(userId, id)$ array
+    }
+    class Conversation {
+      +create(userId, title)$ int
+      +history(conversationId, n)$ array
+      +addMessage(cid, role, content)$ int
+    }
+    class Notification {
+      +push(userId, type, title, msg, link, key)$
+      +recent(userId, limit)$ array
+      +markAllRead(userId)$
+    }
+    class ConflictDetector {
+      +overlaps(aS, aE, bS, bE)$ bool
+      +conflictsWith(start, end, existing)$ array
+      +findAll(items)$ array
+      +forCandidate(userId, start, end)$ array
+    }
+    class StatsService {
+      +overview(userId)$ array
+      +completedPerDay(userId, days)$ array
+      +byCategory(userId)$ array
+      +upcoming(userId)$ array
+    }
+    class NotificationService {
+      +sync(userId)$
+    }
+    class GrokClient {
+      -string apiKey
+      -string model
+      +isConfigured()$ bool
+      +chat(messages, options) array
+      +listModels() array
+      -request(method, path, payload) array
+    }
+    class GrokException {
+      +int httpStatus
+      +string userMessage
+      +int retryAfter
+    }
+    class AiService {
+      -int userId
+      -GrokClient grok
+      +chat(conversationId, text) array
+      +generateSchedule(type, date, notes) array
+      +insight(type) array
+      -contextBlock(from, to) string
+      -sanitizeBlocks(blocks, …) array
+      -call(feature, messages, options) array
+      +decodeJson(content)$ array
+    }
+
+    Auth ..&gt; User : uses
+    Auth ..&gt; Session : uses
+    User ..&gt; Category : creates defaults
+    Task ..&gt; Validator
+    Event ..&gt; Validator
+    Task ..&gt; Category : validates ownership
+    Schedule ..&gt; Event : apply() creates
+    AiService --&gt; GrokClient : has
+    AiService ..&gt; Task
+    AiService ..&gt; Event
+    AiService ..&gt; Schedule
+    AiService ..&gt; Conversation
+    AiService ..&gt; ConflictDetector
+    AiService ..&gt; StatsService
+    GrokClient ..&gt; GrokException : throws
+    ConflictDetector ..&gt; Event
+    NotificationService ..&gt; Notification
+    User ..&gt; Database
+    Task ..&gt; Database
+    Event ..&gt; Database
+</pre></section>
+<section><h2>5.1 Login</h2><pre class="mermaid">
+sequenceDiagram
+    actor U as User
+    participant B as Browser
+    participant L as login.php
+    participant A as Auth
+    participant DB as MySQL
+    U-&gt;&gt;B: enter email + password
+    B-&gt;&gt;L: POST /login.php (email, password, _csrf)
+    L-&gt;&gt;L: Csrf::verifyForm()
+    L-&gt;&gt;A: attempt(email, password)
+    A-&gt;&gt;DB: count failed attempts (15 min window)
+    alt locked out
+        A--&gt;&gt;L: error &quot;Too many failed attempts&quot;
+    else
+        A-&gt;&gt;DB: SELECT id, password_hash WHERE email = ?
+        A-&gt;&gt;A: password_verify()
+        A-&gt;&gt;DB: INSERT login_attempts
+        alt valid
+            A-&gt;&gt;A: session_regenerate_id(true), set user_id
+            A--&gt;&gt;L: ok
+            L--&gt;&gt;B: 302 → dashboard.php
+        else invalid
+            A--&gt;&gt;L: &quot;Incorrect email or password&quot;
+            L--&gt;&gt;B: login page with error
+        end
+    end
+</pre></section>
+<section><h2>5.2 Create an event with conflict detection</h2><pre class="mermaid">
+sequenceDiagram
+    actor U as User
+    participant JS as calendar.js
+    participant API as api/events.php
+    participant E as Event
+    participant CD as ConflictDetector
+    participant DB as MySQL
+    U-&gt;&gt;JS: fill event form, Save
+    JS-&gt;&gt;API: POST {action:create, …} + X-CSRF-Token
+    API-&gt;&gt;API: Api::boot() (auth + CSRF)
+    API-&gt;&gt;E: validate(userId, input)
+    API-&gt;&gt;CD: forCandidate(userId, start, end)
+    CD-&gt;&gt;DB: SELECT events overlapping [start,end)
+    alt overlap and not force
+        API--&gt;&gt;JS: 409 {conflicts:[…]}
+        JS--&gt;&gt;U: warning + &quot;Save anyway&quot;
+        U-&gt;&gt;JS: Save anyway
+        JS-&gt;&gt;API: POST {…, force:1}
+    end
+    API-&gt;&gt;E: create(userId, data)
+    E-&gt;&gt;DB: INSERT INTO events
+    API--&gt;&gt;JS: 201 {event}
+    JS-&gt;&gt;JS: reload view
+</pre></section>
+<section><h2>5.3 Generate an AI daily schedule</h2><pre class="mermaid">
+sequenceDiagram
+    actor U as User
+    participant JS as assistant.js
+    participant API as api/ai.php
+    participant S as AiService
+    participant G as GrokClient
+    participant X as xAI Grok API
+    participant DB as MySQL
+    U-&gt;&gt;JS: Daily, date, notes → Generate
+    JS-&gt;&gt;API: POST {action:generate_schedule}
+    API-&gt;&gt;API: auth, CSRF, validate date, session_write_close()
+    API-&gt;&gt;S: generateSchedule(&#039;daily&#039;, date, notes)
+    S-&gt;&gt;DB: open tasks, events in range, user hours, stats
+    S-&gt;&gt;DB: count ai_requests last hour (rate limit)
+    S-&gt;&gt;G: chat(messages, json=true)
+    G-&gt;&gt;X: POST /v1/chat/completions (Bearer key)
+    alt 429 / 5xx / timeout
+        X--&gt;&gt;G: error
+        G-&gt;&gt;G: retry once (back-off) or fallback model
+        G--&gt;&gt;S: GrokException(userMessage)
+        S-&gt;&gt;DB: INSERT ai_requests (success=0)
+        API--&gt;&gt;JS: 429/502 {error}
+    else 200
+        X--&gt;&gt;G: JSON {blocks, tips, …}
+        G--&gt;&gt;S: content, model, usage
+        S-&gt;&gt;DB: INSERT ai_requests (success=1)
+        S-&gt;&gt;S: decodeJson + sanitizeBlocks (range, ownership, conflicts)
+        S-&gt;&gt;DB: INSERT schedules + schedule_items (transaction)
+        S--&gt;&gt;API: schedule
+        API--&gt;&gt;JS: 200 {schedule}
+        JS--&gt;&gt;U: timeline + &quot;Add N blocks to calendar&quot;
+    end
+</pre></section>
+<section><h2>5.4 Chat with the assistant</h2><pre class="mermaid">
+sequenceDiagram
+    actor U as User
+    participant JS as assistant.js
+    participant API as api/ai.php
+    participant S as AiService
+    participant DB as MySQL
+    participant X as Grok API
+    U-&gt;&gt;JS: type question, Enter
+    JS-&gt;&gt;API: POST {action:chat, message, conversation_id?}
+    API-&gt;&gt;S: chat(cid, text)
+    S-&gt;&gt;DB: create conversation if new, load last 16 messages
+    S-&gt;&gt;DB: INSERT ai_messages (user)
+    S-&gt;&gt;DB: build context (tasks, 7-day events, conflicts, stats)
+    S-&gt;&gt;X: system prompt + history + question
+    X--&gt;&gt;S: answer (Markdown)
+    S-&gt;&gt;DB: INSERT ai_messages (assistant, tokens)
+    API--&gt;&gt;JS: {conversation_id, message}
+    JS--&gt;&gt;U: render Markdown safely (escaped first)
+</pre></section>
+<section><h2>6. Database model (ER diagram)</h2><pre class="mermaid">
+erDiagram
+    USERS ||--o{ CATEGORIES : owns
+    USERS ||--o{ TASKS : owns
+    USERS ||--o{ EVENTS : owns
+    USERS ||--o{ SCHEDULES : owns
+    USERS ||--o{ NOTIFICATIONS : receives
+    USERS ||--o{ AI_CONVERSATIONS : has
+    USERS ||--o{ AI_REQUESTS : makes
+    CATEGORIES |o--o{ TASKS : groups
+    TASKS |o--o{ EVENTS : &quot;scheduled as&quot;
+    SCHEDULES ||--|{ SCHEDULE_ITEMS : contains
+    TASKS |o--o{ SCHEDULE_ITEMS : &quot;planned in&quot;
+    EVENTS |o--o| SCHEDULE_ITEMS : &quot;created from&quot;
+    AI_CONVERSATIONS ||--o{ AI_MESSAGES : contains
+
+    USERS {
+      int id PK
+      varchar name
+      varchar email UK
+      varchar password_hash
+      varchar timezone
+      time work_start
+      time work_end
+      enum theme
+      varchar bio
+      datetime last_login_at
+      timestamp created_at
+      timestamp updated_at
+    }
+    CATEGORIES {
+      int id PK
+      int user_id FK
+      varchar name &quot;UK(user_id,name)&quot;
+      char color
+      timestamp created_at
+      timestamp updated_at
+    }
+    TASKS {
+      int id PK
+      int user_id FK
+      int category_id FK &quot;nullable, SET NULL&quot;
+      varchar title
+      text description
+      enum priority &quot;low|medium|high|urgent&quot;
+      enum status &quot;todo|in_progress|completed&quot;
+      datetime start_date
+      datetime due_date
+      smallint estimated_minutes
+      datetime completed_at
+      timestamp created_at
+      timestamp updated_at
+    }
+    EVENTS {
+      int id PK
+      int user_id FK
+      int task_id FK &quot;nullable, SET NULL&quot;
+      varchar title
+      text description
+      varchar location
+      datetime start_at
+      datetime end_at &quot;CHECK end_at &gt; start_at&quot;
+      tinyint all_day
+      char color
+      enum source &quot;manual|ai&quot;
+      timestamp created_at
+      timestamp updated_at
+    }
+    SCHEDULES {
+      int id PK
+      int user_id FK
+      enum type &quot;daily|weekly&quot;
+      date start_date
+      date end_date
+      varchar title
+      text summary
+      text tips
+      varchar model
+      enum status &quot;draft|applied&quot;
+      datetime applied_at
+      timestamp created_at
+      timestamp updated_at
+    }
+    SCHEDULE_ITEMS {
+      int id PK
+      int schedule_id FK &quot;CASCADE&quot;
+      int task_id FK &quot;SET NULL&quot;
+      int event_id FK &quot;SET NULL&quot;
+      varchar title
+      datetime start_at
+      datetime end_at
+      varchar notes
+      timestamp created_at
+    }
+    NOTIFICATIONS {
+      int id PK
+      int user_id FK
+      enum type
+      varchar title
+      varchar message
+      varchar link
+      varchar dedupe_key &quot;UK(user_id,dedupe_key)&quot;
+      tinyint is_read
+      datetime read_at
+      timestamp created_at
+    }
+    AI_CONVERSATIONS {
+      int id PK
+      int user_id FK
+      varchar title
+      timestamp created_at
+      timestamp updated_at
+    }
+    AI_MESSAGES {
+      int id PK
+      int conversation_id FK
+      enum role &quot;user|assistant&quot;
+      mediumtext content
+      varchar model
+      int prompt_tokens
+      int completion_tokens
+      timestamp created_at
+    }
+    AI_REQUESTS {
+      int id PK
+      int user_id FK
+      varchar feature
+      varchar model
+      tinyint success
+      smallint http_status
+      int duration_ms
+      int total_tokens
+      varchar error
+      timestamp created_at
+    }
+    LOGIN_ATTEMPTS {
+      int id PK
+      varchar email
+      varchar ip_address
+      tinyint success
+      timestamp created_at
+    }
+</pre></section>
+
+</main>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'strict', themeVariables: { primaryColor: '#EEF2FF', primaryBorderColor: '#6366F1', lineColor: '#64748B', fontFamily: 'Segoe UI, sans-serif' } });
+</script>
+</body></html>

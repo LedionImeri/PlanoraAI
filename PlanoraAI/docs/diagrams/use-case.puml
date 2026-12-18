@@ -1,0 +1,48 @@
+@startuml Planora AI – Use Case Diagram
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #EEF2FF
+  BorderColor #6366F1
+}
+actor Guest
+actor "Registered user" as User
+actor "xAI Grok API" as Grok <<system>>
+
+rectangle "Planora AI" {
+  usecase "Register" as UC1
+  usecase "Log in / log out" as UC2
+  usecase "Manage profile & settings" as UC3
+  usecase "Manage tasks" as UC4
+  usecase "Search & filter tasks" as UC5
+  usecase "View dashboard statistics" as UC6
+  usecase "Manage calendar events" as UC7
+  usecase "Detect scheduling conflicts" as UC7b
+  usecase "Generate daily / weekly plan" as UC8
+  usecase "Apply plan to calendar" as UC9
+  usecase "Get AI insights\n(priorities, time, conflicts,\nproductivity)" as UC10
+  usecase "Chat with AI assistant" as UC11
+  usecase "View notifications" as UC12
+  usecase "Manage categories" as UC13
+}
+
+Guest --> UC1
+Guest --> UC2
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+User --> UC8
+User --> UC10
+User --> UC11
+User --> UC12
+User --> UC13
+UC7 ..> UC7b : <<include>>
+UC10 ..> UC7b : <<include>>
+UC9 ..> UC8 : <<extend>>
+UC8 --> Grok
+UC10 --> Grok
+UC11 --> Grok
+@enduml

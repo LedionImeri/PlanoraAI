@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planora AI – Final Presentation</title>
+<style>
+  :root { --a: #6366F1; --b: #8B5CF6; --ink: #0E1014; --muted: #6B6F7B; --line: #E5E6EA; --soft: #F4F4F7; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0B0C10; font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  .deck { position: relative; width: 100vw; height: 100vh; display: grid; place-items: center; }
+  .slide {
+    position: absolute; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh);
+    background: #fff; color: var(--ink); padding: 5.2% 6.5%; display: none; flex-direction: column; overflow: hidden;
+  }
+  .slide.active { display: flex; animation: in .45s cubic-bezier(.2,.7,.2,1); }
+  @keyframes in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .slide { font-size: min(1.55vw, 2.75vh); }
+  h1 { font-size: 3.4em; letter-spacing: -.035em; line-height: 1.05; margin: 0; }
+  h2 { font-size: 2.15em; letter-spacing: -.03em; margin: 0 0 .7em; }
+  h3 { font-size: 1.05em; margin: 0 0 .35em; }
+  p, li { line-height: 1.5; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .72em; font-weight: 700; color: var(--a); margin-bottom: .9em; }
+  .grad { background: linear-gradient(120deg, var(--a), var(--b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .muted { color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2em; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1em; }
+  .card { border: 1px solid var(--line); border-radius: .9em; padding: 1.1em 1.2em; background: #fff; }
+  .card.soft { background: var(--soft); border-color: transparent; }
+  .num { font-size: 2.3em; font-weight: 700; letter-spacing: -.03em; }
+  ul { margin: 0; padding-left: 1.1em; } li { margin: .25em 0; }
+  .pill { display: inline-block; padding: .2em .7em; border-radius: 99px; background: #EEF2FF; color: var(--a); font-weight: 600; font-size: .78em; margin: 0 .3em .4em 0; }
+  .title-slide { background: radial-gradient(70% 90% at 0% 0%, #7C7FF6 0%, transparent 60%), radial-gradient(60% 80% at 100% 100%, #A06BF7 0%, transparent 55%), #312E81; color: #fff; justify-content: flex-end; }
+  .title-slide .muted { color: rgba(255,255,255,.75); }
+  .title-slide .kicker { color: #C7D2FE; }
+  .logo { width: 3.4em; height: 3.4em; border-radius: .9em; background: rgba(255,255,255,.14); display: grid; place-items: center; font-weight: 800; font-size: 1.1em; margin-bottom: auto; border: 1px solid rgba(255,255,255,.25); }
+  .flow { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+  .flow .card { flex: 1; min-width: 0; text-align: center; padding: .9em .6em; }
+  .arrow { color: var(--muted); font-size: 1.4em; }
+  table { width: 100%; border-collapse: collapse; font-size: .82em; }
+  th, td { text-align: left; padding: .5em .6em; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; font-size: .7em; color: var(--muted); padding-top: 1em; }
+  .title-slide .foot { color: rgba(255,255,255,.6); }
+  .mock { border: 1px solid var(--line); border-radius: .8em; overflow: hidden; font-size: .72em; }
+  .mock .bar { background: var(--soft); padding: .5em .8em; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .mock .row { display: flex; gap: .8em; padding: .55em .8em; border-bottom: 1px dashed var(--line); }
+  .mock .t { width: 7.5em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tag { font-size: .8em; padding: .05em .5em; border-radius: .4em; background: #FEF3C7; color: #B45309; }
+  .tag.u { background: #FEE2E2; color: #B91C1C; }
+  .nav { position: fixed; bottom: 14px; right: 18px; color: #9CA3AF; font: 12px "Segoe UI", sans-serif; display: flex; gap: 10px; align-items: center; z-index: 5; }
+  .nav button { background: #1F2028; color: #E5E7EB; border: 1px solid #2D2F38; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  .progress { position: fixed; left: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--a), var(--b)); transition: width .3s; z-index: 5; }
+  @media print {
+    html, body { background: #fff; height: auto; }
+    .deck { display: block; height: auto; }
+    .slide { display: flex !important; position: relative; page-break-after: always; width: 100%; height: 100vh; animation: none; }
+    .nav, .progress { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <!-- 1. Title -->
+  <section class="slide title-slide">
+    <div class="logo">P.</div>
+    <div class="kicker">Project – Software Engineering · Year III</div>
+    <h1>Planora AI</h1>
+    <p style="font-size:1.35em;margin:.4em 0 1.2em;max-width:30em">Intelligent Schedule Planning and Task Management System, powered by xAI Grok</p>
+    <p class="muted">Student(s): __________________ · Professor: __________________</p>
+    <div class="foot"><span>PHP 8 · MySQL · Vanilla JS · Grok API</span><span>1 / 12</span></div>
+  </section>
+
+  <!-- 2. Problem -->
+  <section class="slide">
+    <div class="kicker">The problem</div>
+    <h2>To-do apps store tasks.<br>They don't <span class="grad">plan</span> them.</h2>
+    <div class="grid3">
+      <div class="card soft"><h3>Scattered</h3><p class="muted">Tasks in notes, chats and paper; events in a separate calendar.</p></div>
+      <div class="card soft"><h3>Overbooked</h3><p class="muted">Overlapping events and unrealistic days go unnoticed until it's too late.</p></div>
+      <div class="card soft"><h3>Manual planning</h3><p class="muted">Deciding what to do when, and for how long, takes time every day.</p></div>
+    </div>
+    <p style="margin-top:1.4em"><strong>Goal:</strong> one secure place for tasks and events, automatic conflict detection, and a real AI that builds schedules from the user's own data.</p>
+    <div class="foot"><span>Planora AI</span><span>2 / 12</span></div>
+  </section>
+
+  <!-- 3. Solution / features -->
+  <section class="slide">
+    <div class="kicker">The solution</div>
+    <h2>Everything in one workspace</h2>
+    <div class="grid4">
+      <div class="card"><div class="num grad">01</div><h3>Tasks</h3><p class="muted">Priorities, categories, estimates, deadlines, search and filters.</p></div>
+      <div class="card"><div class="num grad">02</div><h3>Dashboard</h3><p class="muted">Total, completed, pending, overdue; today, upcoming, trends.</p></div>
+      <div class="card"><div class="num grad">03</div><h3>Calendar</h3><p class="muted">Day / week / month, task-linked events, conflict warnings.</p></div>
+      <div class="card"><div class="num grad">04</div><h3>Grok AI</h3><p class="muted">Plans, priorities, time allocation, risks, tips, chat.</p></div>
+    </div>
+    <p class="muted" style="margin-top:1.2em">Plus: notifications, categories, dark/light mode, responsive mobile layout, keyboard shortcuts.</p>
+    <div class="foot"><span>Planora AI</span><span>3 / 12</span></div>
+  </section>
+
+  <!-- 4. 8-week process -->
+  <section class="slide">
+    <div class="kicker">Process</div>
+    <h2>Following the 8-week plan</h2>
+    <table>
+      <tr><th>Week</th><th>Phase</th><th>Deliverable</th></tr>
+      <tr><td>1</td><td>Requirements analysis &amp; proposal</td><td>21 functional + 9 non-functional requirements, MVP</td></tr>
+      <tr><td>2</td><td>System design</td><td>Use case, class, 4 sequence diagrams, ER model, architecture</td></tr>
+      <tr><td>3</td><td>UI/UX prototype &amp; environment</td><td>Wireframes, design system, Git repo, XAMPP + DB</td></tr>
+      <tr><td>4</td><td>Iteration 1 – core</td><td>Database, PDO, authentication, CRUD API</td></tr>
+      <tr><td>5</td><td>Iteration 2 – mid-term</td><td>Front end, dashboard, calendar (≈50% demo)</td></tr>
+      <tr><td>6</td><td>Iteration 3 – features &amp; security</td><td>Grok AI, notifications, hardening</td></tr>
+      <tr><td>7</td><td>Testing &amp; documentation</td><td>34 automated tests, test cases, README</td></tr>
+      <tr><td>8</td><td>Final delivery</td><td>Application, source code, report, this presentation</td></tr>
+    </table>
+    <div class="foot"><span>Planora AI</span><span>4 / 12</span></div>
+  </section>
+
+  <!-- 5. Architecture -->
+  <section class="slide">
+    <div class="kicker">Architecture</div>
+    <h2>Client–server, layered MVC, JSON API</h2>
+    <div class="flow">
+      <div class="card"><h3>Browser</h3><p class="muted">HTML · CSS · vanilla JS<br><code>fetch</code> + CSRF header</p></div>
+      <span class="arrow">→</span>
+      <div class="card"><h3>Controllers</h3><p class="muted">Pages + <code>/api/*.php</code><br>auth, CSRF, validation</p></div>
+      <span class="arrow">→</span>
+      <div class="card"><h3>Services</h3><p class="muted">AiService, ConflictDetector,<br>StatsService, Notifications</p></div>
+      <span class="arrow">→</span>
+      <div class="card"><h3>Models</h3><p class="muted">User, Task, Event, Schedule…<br>PDO prepared statements</p></div>
+      <span class="arrow">→</span>
+      <div class="card"><h3>MySQL</h3><p class="muted">11 tables · FKs<br>indexes · cascades</p></div>
+    </div>
+    <div class="grid2" style="margin-top:1.4em">
+      <div class="card soft"><h3>GrokClient (PHP cURL)</h3><p class="muted">HTTPS to <code>api.x.ai/v1/chat/completions</code>, JSON mode, timeouts, retries, model fallback. The key stays on the server.</p></div>
+      <div class="card soft"><h3>No framework, no build step</h3><p class="muted">Native PHP 8 with strict types, autoloader, ~40 source files; runs on any XAMPP.</p></div>
+    </div>
+    <div class="foot"><span>Planora AI</span><span>5 / 12</span></div>
+  </section>
+
+  <!-- 6. Database -->
+  <section class="slide">
+    <div class="kicker">Database</div>
+    <h2>Relational model (3NF)</h2>
+    <div class="grid2">
+      <div>
+        <p><span class="pill">users</span><span class="pill">categories</span><span class="pill">tasks</span><span class="pill">events</span><span class="pill">schedules</span><span class="pill">schedule_items</span><span class="pill">notifications</span><span class="pill">ai_conversations</span><span class="pill">ai_messages</span><span class="pill">ai_requests</span><span class="pill">login_attempts</span></p>
+        <ul class="muted">
+          <li>Every row is owned by a user; deleting a user cascades</li>
+          <li>Deleting a category or task → <code>SET NULL</code> (history kept)</li>
+          <li>Composite indexes: <code>(user_id, due_date)</code>, <code>(user_id, start_at)</code>…</li>
+          <li><code>CHECK (end_at &gt; start_at)</code>, unique category names, de-duplicated reminders</li>
+        </ul>
+      </div>
+      <div class="card soft" style="font-family:Consolas,monospace;font-size:.75em;line-height:1.7">
+        USERS 1 ── * TASKS * ── 0..1 CATEGORIES<br>
+        USERS 1 ── * EVENTS * ── 0..1 TASKS<br>
+        USERS 1 ── * SCHEDULES 1 ── * SCHEDULE_ITEMS<br>
+        SCHEDULE_ITEMS * ── 0..1 TASKS / EVENTS<br>
+        USERS 1 ── * AI_CONVERSATIONS 1 ── * AI_MESSAGES<br>
+        USERS 1 ── * NOTIFICATIONS, AI_REQUESTS
+      </div>
+    </div>
+    <div class="foot"><span>Planora AI</span><span>6 / 12</span></div>
+  </section>
+
+  <!-- 7. AI features -->
+  <section class="slide">
+    <div class="kicker">Grok AI integration</div>
+    <h2>Seven real AI features</h2>
+    <div class="grid2">
+      <ol style="padding-left:1.2em">
+        <li><strong>Daily schedule</strong> generated automatically</li>
+        <li><strong>Weekly plan</strong> spread across 7 days</li>
+        <li><strong>Priority analysis</strong>, with one-click "Apply"</li>
+        <li><strong>Time allocation</strong>: available vs required hours</li>
+        <li><strong>Conflicts &amp; risks</strong>, with resolutions</li>
+        <li><strong>Productivity</strong> score, strengths, improvements</li>
+        <li><strong>Chatbot</strong> with saved conversations</li>
+      </ol>
+      <div class="mock">
+        <div class="bar">✦ Daily schedule · Fri 18 Dec · generated by grok</div>
+        <div class="row"><span class="t">09:00 – 10:30</span><span>Write project proposal <span class="tag">high</span></span></div>
+        <div class="row"><span class="t">10:30 – 10:45</span><span class="muted">Break</span></div>
+        <div class="row"><span class="t">10:45 – 12:45</span><span>Submit UML diagrams <span class="tag u">urgent</span></span></div>
+        <div class="row"><span class="t">12:45 – 13:30</span><span class="muted">Lunch</span></div>
+        <div class="row" style="border:0"><span class="t"></span><span style="color:var(--a);font-weight:600">[ Add 4 blocks to calendar ]</span></div>
+      </div>
+    </div>
+    <p class="muted" style="font-size:.8em;margin-top:.8em">Example layout. In the demo the plan is generated live from the data entered.</p>
+    <div class="foot"><span>Planora AI</span><span>7 / 12</span></div>
+  </section>
+
+  <!-- 8. How AI is made reliable -->
+  <section class="slide">
+    <div class="kicker">Making AI trustworthy</div>
+    <h2>Context → rules → JSON → validation</h2>
+    <div class="flow">
+      <div class="card"><h3>1 · Context</h3><p class="muted">Real tasks, events, working hours, conflicts, stats</p></div><span class="arrow">→</span>
+      <div class="card"><h3>2 · Rules</h3><p class="muted">Working hours, no overlaps, not in the past, use task ids</p></div><span class="arrow">→</span>
+      <div class="card"><h3>3 · JSON mode</h3><p class="muted">Schema in the prompt, tolerant parser</p></div><span class="arrow">→</span>
+      <div class="card"><h3>4 · Validate</h3><p class="muted">Range, ownership, conflicts; bad blocks dropped</p></div><span class="arrow">→</span>
+      <div class="card"><h3>5 · Human review</h3><p class="muted">Draft first, then "Add to calendar"</p></div>
+    </div>
+    <div class="grid3" style="margin-top:1.4em">
+      <div class="card soft"><h3>Errors handled</h3><p class="muted">401/400 key, 404 model, 429 rate limit, 5xx, timeouts: retry, fallback, clear message</p></div>
+      <div class="card soft"><h3>Usage logged</h3><p class="muted">Every call in <code>ai_requests</code>; 60 requests per hour per user</p></div>
+      <div class="card soft"><h3>Never faked</h3><p class="muted">No key → features disabled with a notice. No hard-coded answers.</p></div>
+    </div>
+    <div class="foot"><span>Planora AI</span><span>8 / 12</span></div>
+  </section>
+
+  <!-- 9. Security -->
+  <section class="slide">
+    <div class="kicker">Security</div>
+    <h2>Secure by default</h2>
+    <div class="grid2">
+      <ul>
+        <li><strong>SQL injection:</strong> PDO prepared statements only</li>
+        <li><strong>Passwords:</strong> <code>password_hash</code> / <code>password_verify</code> (bcrypt)</li>
+        <li><strong>CSRF:</strong> tokens on forms and API writes</li>
+        <li><strong>XSS:</strong> escaping + Content-Security-Policy</li>
+        <li><strong>Sessions:</strong> regeneration, HttpOnly, SameSite, idle timeout</li>
+      </ul>
+      <ul>
+        <li><strong>Brute force:</strong> 5 failed logins → 15-minute lock</li>
+        <li><strong>Authorisation:</strong> every query scoped by <code>user_id</code></li>
+        <li><strong>Secrets:</strong> API key in a Git-ignored server file</li>
+        <li><strong>Server:</strong> <code>.htaccess</code> blocks app, db, logs, tests</li>
+        <li><strong>Validation:</strong> whitelists, strict dates, length limits</li>
+      </ul>
+    </div>
+    <div class="foot"><span>Planora AI</span><span>9 / 12</span></div>
+  </section>
+
+  <!-- 10. Testing -->
+  <section class="slide">
+    <div class="kicker">Testing</div>
+    <h2>Verified at every level</h2>
+    <div class="grid4">
+      <div class="card"><div class="num grad">34</div><p class="muted">automated tests<br>(97 assertions, all passing)</p></div>
+      <div class="card"><div class="num grad">31</div><p class="muted">functional test cases<br>by use case</p></div>
+      <div class="card"><div class="num grad">6</div><p class="muted">security checks<br>(CSRF, XSS, IDOR, files…)</p></div>
+      <div class="card"><div class="num grad">9</div><p class="muted">defects found<br>and fixed</p></div>
+    </div>
+    <p style="margin-top:1.3em">Unit: Validator, ConflictDetector, security helpers, AI JSON parsing. Integration: CRUD, cross-user isolation, statistics, AI plan apply, cascades. Responsive and dark-mode checks; user testing with 2–3 people.</p>
+    <div class="foot"><span>Planora AI</span><span>10 / 12</span></div>
+  </section>
+
+  <!-- 11. Demo -->
+  <section class="slide">
+    <div class="kicker">Live demo · 10–15 min</div>
+    <h2>Demo script</h2>
+    <div class="grid2">
+      <ol style="padding-left:1.2em">
+        <li>Register → empty dashboard</li>
+        <li>Add 4–5 tasks (priorities, deadlines, estimates)</li>
+        <li>Calendar: lecture + overlapping meeting → ⚠ conflict</li>
+        <li>AI Planner: generate tomorrow → add to calendar</li>
+        <li>Weekly plan</li>
+      </ol>
+      <ol start="6" style="padding-left:1.2em">
+        <li>Insights: priorities → Apply; conflicts; productivity</li>
+        <li>Chat: "Which deadlines are at risk this week?"</li>
+        <li>Complete a task → dashboard updates</li>
+        <li>Dark mode + mobile view</li>
+        <li>Code tour: GrokClient, AiService, tests</li>
+      </ol>
+    </div>
+    <p class="muted" style="margin-top:1em">http://localhost/PlanoraAI/</p>
+    <div class="foot"><span>Planora AI</span><span>11 / 12</span></div>
+  </section>
+
+  <!-- 12. Conclusion -->
+  <section class="slide title-slide" style="justify-content:center">
+    <div class="kicker">Conclusion</div>
+    <h1 style="font-size:2.8em">A complete, secure, AI-powered planner</h1>
+    <p style="font-size:1.1em;max-width:34em;margin-top:.8em">All requirements met across the full software engineering lifecycle. Next: drag-and-drop calendar, recurring tasks, calendar sync, email reminders.</p>
+    <p style="font-size:1.6em;margin-top:1.4em;font-weight:600">Thank you · Questions?</p>
+    <div class="foot"><span>Planora AI</span><span>12 / 12</span></div>
+  </section>
+</div>
+
+<div class="nav"><button id="prev" aria-label="Previous slide">←</button><span id="count">1 / 12</span><button id="next" aria-label="Next slide">→</button><span>F = fullscreen</span></div>
+
+<script>
+(function () {
+  var slides = document.querySelectorAll('.slide'), i = 0;
+  var fromHash = parseInt(location.hash.slice(1), 10);
+  if (fromHash >= 1 && fromHash <= slides.length) i = fromHash - 1;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+    if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  });
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.getElementById('deck').addEventListener('click', function (e) { if (!e.target.closest('a,button')) show(i + 1); });
+  window.addEventListener('hashchange', function () {
+    var n = parseInt(location.hash.slice(1), 10);
+    if (n >= 1 && n - 1 !== i) show(n - 1);
+  });
+  show(i);
+})();
+</script>
+</body>
+</html>
